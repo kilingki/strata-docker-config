@@ -1,0 +1,10 @@
+.git
+.venv
+local
+tests
+benchmarks
+docs
+**/__pycache__
+**/*.pyc
+.env
+.prepare.lock

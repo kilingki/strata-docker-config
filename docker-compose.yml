@@ -1,0 +1,37 @@
+services:
+  strata-runtime:
+    runtime: nvidia
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: strata-docker-runtime:local
+    shm_size: 4gb
+    restart: unless-stopped
+    stop_grace_period: 120s
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "${PUBLIC_PORT:?Set PUBLIC_PORT in .env}:8000"
+    volumes:
+      - ${HOST_MODELS_DIR:?Set HOST_MODELS_DIR in .env}:/models:ro
+    env_file:
+      - configs/common.env
+      - configs/models/${MODEL_PROFILE:-qwen4-35b-a3b}.env
+    environment:
+      CONFIG_DIR: /app/configs
+      MODEL_PROFILE: ${MODEL_PROFILE:-qwen4-35b-a3b}
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    gpus: all
+    healthcheck:
+      test:
+        - CMD
+        - /opt/controller-venv/bin/python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s

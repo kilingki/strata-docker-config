@@ -1,0 +1,117 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Logs
+*.log
+
+# Environments
+.env
+.env.*
+!.env.example
+.envrc
+.prepare.lock
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Type checkers / linters
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# Design docs & private notes (local only)
+docs/
+local/
+*.local.md
+
+# Secrets, credentials & certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.kdbx
+*.token
+*.secret
+*.secrets
+*.secrets.*
+secrets/
+credentials/
+secrets.*
+credentials.*
+id_rsa*
+id_ed25519*
+
+# Local Docker / config overrides
+docker-compose.override.yml
+docker-compose.override.yaml
+*.local.yml
+*.local.yaml
+*.local.json
+*.local.toml
+
+# OS, IDE & local agent files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+.claude/
+.gemini/
+
+# Large model artifacts
+*.gguf
+*.strata
+*.safetensors
