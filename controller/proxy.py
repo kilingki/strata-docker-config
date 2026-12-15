@@ -19,6 +19,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from controller.lifecycle import Admit, Lifecycle, Ticket
+from controller.logit_filter import BYPASS_HEADER, LogitFilter
 
 logger = logging.getLogger("controller.proxy")
 
@@ -33,6 +34,7 @@ HOP_BY_HOP = {
     "upgrade",
     "host",
     "content-length",
+    BYPASS_HEADER,
 }
 
 GENERATION_PATHS = {"chat/completions", "completions", "responses", "messages"}
@@ -186,14 +188,16 @@ async def proxy_openai(
     path: str,
     lifecycle: Lifecycle,
     upstream: Any,
+    logit_filter: LogitFilter | None = None,
 ) -> JSONResponse | StreamingResponse:
     kind, body = await read_limited_body(request, lifecycle.settings.max_body_bytes)
     if kind == "too_large":
         return _detail(413, "request body too large")
 
     counted = _counts_as_inference(request.method, path)
+    is_gen = _is_generation(request.method, path)
     output_error = None
-    if _is_generation(request.method, path):
+    if is_gen:
         output_error = evaluate_output_limits(
             body,
             limit=lifecycle.settings.max_output_tokens,
@@ -205,12 +209,23 @@ async def proxy_openai(
 
     async def run(ticket: Ticket | None) -> None:
         stream = None
+        forward_body: bytes | None = body if body else None
+        if is_gen and logit_filter is not None and body:
+            try:
+                forward_body = logit_filter.apply_to_body(body, headers=request.headers)
+            except Exception:
+                logger.exception("logit filter failed before upstream request")
+                if ticket is not None:
+                    await lifecycle.release(ticket)
+                if not disconnected.is_set():
+                    await queue.put(("error",))
+                return
         try:
             stream = await upstream.open(
                 request.method,
                 path,
                 _filtered_headers(request.headers),
-                body if body else None,
+                forward_body,
                 request.query_params,
             )
             if disconnected.is_set():

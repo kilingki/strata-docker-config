@@ -7,10 +7,13 @@ profiles are supported through MODEL_FORMAT.
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
+
+from controller.logit_filter import VALID_LOGIT_FILTER_MODES
 
 
 class ConfigError(ValueError):
@@ -126,6 +129,11 @@ class Settings:
     mtp_mode: str = "auto"
     mtp_spec_k: int = 3
 
+    # Proxy-level logit filter
+    logit_filter_enabled: bool = False
+    logit_filter_mode: str = "ko_en_symbols"
+    logit_filter_bias: float = -100.0
+
     def __post_init__(self) -> None:
         self.validate()
 
@@ -176,6 +184,16 @@ class Settings:
             raise ConfigError("VISION_ENABLED is not supported for MODEL_FORMAT=strata in v0.2.27")
         if self.mtp_spec_k <= 0:
             raise ConfigError("MTP_SPEC_K must be positive")
+        if self.logit_filter_mode not in VALID_LOGIT_FILTER_MODES:
+            raise ConfigError(
+                f"LOGIT_FILTER_MODE must be one of {sorted(VALID_LOGIT_FILTER_MODES)}, got {self.logit_filter_mode!r}"
+            )
+        if not math.isfinite(self.logit_filter_bias) or not (-100.0 <= self.logit_filter_bias <= 0.0):
+            raise ConfigError(
+                f"LOGIT_FILTER_BIAS must be a finite number in -100..0, got {self.logit_filter_bias!r}"
+            )
+        if self.logit_filter_enabled and self.model_format == "strata":
+            raise ConfigError("LOGIT_FILTER_ENABLED is not supported for MODEL_FORMAT=strata in v0.2.27")
 
     @property
     def strata_base_url(self) -> str:
@@ -306,6 +324,9 @@ def settings_from_mapping(values: Mapping[str, str]) -> Settings:
         mtp_path=pick("MTP_PATH", ""),
         mtp_mode=pick("MTP_MODE", "auto").lower(),
         mtp_spec_k=_parse_int(values, "MTP_SPEC_K", 3),
+        logit_filter_enabled=_truthy(pick("LOGIT_FILTER_ENABLED", "0")),
+        logit_filter_mode=pick("LOGIT_FILTER_MODE", "ko_en_symbols").lower(),
+        logit_filter_bias=_parse_float(values, "LOGIT_FILTER_BIAS", -100.0),
     )
 
 

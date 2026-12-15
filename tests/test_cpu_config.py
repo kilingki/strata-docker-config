@@ -28,6 +28,9 @@ def test_load_repo_profile_settings() -> None:
     assert cfg.vision_enabled is True
     assert cfg.mtp_enabled is True
     assert cfg.mtp_spec_k == 3
+    assert cfg.logit_filter_enabled is True
+    assert cfg.logit_filter_mode == "ko_en_symbols"
+    assert cfg.logit_filter_bias == -100.0
     assert cfg.serve_argv("/tmp/rc.json") == [
         "/opt/strata/terminal/python/bin/python3",
         "-m",
@@ -91,6 +94,10 @@ def test_model_env_cannot_override_host_or_port(tmp_path: Path) -> None:
         {"MAX_CONTEXT": "0"},
         {"VRAM_RESERVE_MIB": "-1"},
         {"MODEL_FORMAT": "strata", "VISION_ENABLED": "1"},
+        {"LOGIT_FILTER_MODE": "bad"},
+        {"LOGIT_FILTER_BIAS": "5"},
+        {"LOGIT_FILTER_BIAS": "-101"},
+        {"MODEL_FORMAT": "strata", "LOGIT_FILTER_ENABLED": "1"},
     ],
 )
 def test_invalid_settings_rejected(bad_values: dict[str, str]) -> None:
