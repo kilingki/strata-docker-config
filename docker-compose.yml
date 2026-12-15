@@ -18,10 +18,10 @@ services:
       - ${HOST_MODELS_DIR:?Set HOST_MODELS_DIR in .env}:/models:ro
     env_file:
       - configs/common.env
-      - configs/models/${MODEL_PROFILE:-qwen4-35b-a3b}.env
+      - configs/models/${MODEL_PROFILE:-qwen4-35b-a3b-q5}.env
     environment:
       CONFIG_DIR: /app/configs
-      MODEL_PROFILE: ${MODEL_PROFILE:-qwen4-35b-a3b}
+      MODEL_PROFILE: ${MODEL_PROFILE:-qwen4-35b-a3b-q5}
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
     gpus: all

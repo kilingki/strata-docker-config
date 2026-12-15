@@ -181,7 +181,7 @@ class Settings:
         if self.stream_buffer_max_bytes <= 0:
             raise ConfigError("STREAM_BUFFER_MAX_BYTES must be positive")
         if self.vision_enabled and self.model_format == "strata":
-            raise ConfigError("VISION_ENABLED is not supported for MODEL_FORMAT=strata in v0.2.27")
+            raise ConfigError("VISION_ENABLED is not supported for MODEL_FORMAT=strata")
         if self.mtp_spec_k <= 0:
             raise ConfigError("MTP_SPEC_K must be positive")
         if self.logit_filter_mode not in VALID_LOGIT_FILTER_MODES:
@@ -193,7 +193,7 @@ class Settings:
                 f"LOGIT_FILTER_BIAS must be a finite number in -100..0, got {self.logit_filter_bias!r}"
             )
         if self.logit_filter_enabled and self.model_format == "strata":
-            raise ConfigError("LOGIT_FILTER_ENABLED is not supported for MODEL_FORMAT=strata in v0.2.27")
+            raise ConfigError("LOGIT_FILTER_ENABLED is not supported for MODEL_FORMAT=strata")
 
     @property
     def strata_base_url(self) -> str:
@@ -337,7 +337,7 @@ def from_env(
     source = os.environ if env is None else env
     raw_dir = str(config_dir) if config_dir is not None else source.get("CONFIG_DIR", "").strip()
     if raw_dir:
-        profile = source.get("MODEL_PROFILE", "qwen4-35b-a3b").strip() or "qwen4-35b-a3b"
+        profile = source.get("MODEL_PROFILE", "qwen4-35b-a3b-q5").strip() or "qwen4-35b-a3b-q5"
         root = Path(raw_dir)
         common = parse_env_file(root / "common.env")
         model = parse_env_file(root / "models" / f"{profile}.env")

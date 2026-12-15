@@ -14,12 +14,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def test_load_repo_profile_settings() -> None:
     cfg = load_settings(
         REPO_ROOT / "configs" / "common.env",
-        REPO_ROOT / "configs" / "models" / "qwen4-35b-a3b.env",
+        REPO_ROOT / "configs" / "models" / "qwen4-35b-a3b-q5.env",
     )
     assert cfg.host == "127.0.0.1"
     assert cfg.port == 8001
     assert cfg.model_format == "gguf"
-    assert cfg.served_model_name == "qwen4-35b-a3b-ud-iq4_xs"
+    assert cfg.served_model_name == "qwen4-35b-a3b-ud-q5_k_xl"
     assert cfg.served_model_aliases == ("qwen4-35b-a3b", "qwen-vlm")
     assert cfg.vram_reserve_mib == 2048
     assert cfg.kv_cache_dtype == "int8"
@@ -111,12 +111,12 @@ def test_invalid_settings_rejected(bad_values: dict[str, str]) -> None:
 def test_build_runconfig_gguf_vision_and_mtp_on() -> None:
     cfg = load_settings(
         REPO_ROOT / "configs" / "common.env",
-        REPO_ROOT / "configs" / "models" / "qwen4-35b-a3b.env",
+        REPO_ROOT / "configs" / "models" / "qwen4-35b-a3b-q5.env",
     )
     rc = build_runconfig(cfg, vision_exe="/opt/strata/engine/strata-vision")
     assert rc["exe"] == "component:strata-q4-lite"
     assert rc["arch"] == "qwen4exp_q4_lite"
-    assert rc["model_name"] == "qwen4-35b-a3b-ud-iq4_xs"
+    assert rc["model_name"] == "qwen4-35b-a3b-ud-q5_k_xl"
     assert rc["aliases"] == ["qwen4-35b-a3b", "qwen-vlm"]
     assert "--vision" in rc["args"]
     assert "--spec" not in rc["args"]
@@ -124,7 +124,7 @@ def test_build_runconfig_gguf_vision_and_mtp_on() -> None:
     assert rc["args"][rc["args"].index("--kv-resident") + 1] == "32768"
     assert rc["vision"]["gpu"] is False
     assert rc["vision"]["exe"] == "/opt/strata/engine/strata-vision"
-    assert rc["qwen4_mtp"] == "/models/qwen4-35b-a3b/mtp-rt"
+    assert rc["qwen4_mtp"] == "/models/qwen4-35b-a3b/mtp-rt-e45bb95"
     assert rc["qwen4_mtp_spec"] == 3
 
 
